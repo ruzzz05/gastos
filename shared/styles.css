@@ -1,0 +1,276 @@
+/* ==========================================================
+   Tema compartido: blanco y negro, claro/oscuro automático
+   ========================================================== */
+:root {
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --surface-2: #e9e9e9;
+  --ink: #0a0a0a;
+  --ink-2: #4a4a4a;
+  --ink-3: #8a8a8a;
+  --line: #dcdcdc;
+  --btn-bg: #0a0a0a;
+  --btn-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.07);
+  --radius: 14px;
+  --serif: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0a0a;
+    --surface: #151515;
+    --surface-2: #212121;
+    --ink: #fafafa;
+    --ink-2: #b8b8b8;
+    --ink-3: #7c7c7c;
+    --line: #2a2a2a;
+    --btn-bg: #ffffff;
+    --btn-ink: #0a0a0a;
+    --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --surface: #151515;
+  --surface-2: #212121;
+  --ink: #fafafa;
+  --ink-2: #b8b8b8;
+  --ink-3: #7c7c7c;
+  --line: #2a2a2a;
+  --btn-bg: #ffffff;
+  --btn-ink: #0a0a0a;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+/* Sin zoom: el doble toque no amplía y los toques rápidos en botones tampoco */
+html, body, button, a, input, select, label { touch-action: manipulation; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.45;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+a { color: inherit; }
+
+/* ---------- Cabecera de las apps ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.back svg { width: 18px; height: 18px; }
+.back:active { color: var(--ink); }
+
+.topbar .title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.topbar .spacer { width: 70px; }
+
+/* ---------- Botones y campos ---------- */
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font: 600 15px/1 var(--sans);
+  letter-spacing: .02em;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.btn:active { transform: scale(.97); opacity: .85; }
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.field {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  font: 16px var(--sans); /* 16px evita el zoom automático de iOS */
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color .15s ease;
+}
+.field:focus { border-color: var(--ink); }
+.field::placeholder { color: var(--ink-3); }
+
+select.field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238a8a8a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.hidden { display: none !important; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise .35s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Botón de modo claro / oscuro (lo inserta shared/theme.js) ---------- */
+.theme-toggle {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease;
+}
+.theme-toggle:active { color: var(--ink); background: var(--surface-2); }
+.theme-toggle svg { width: 22px; height: 22px; }
+.theme-toggle.floating {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 14px;
+  z-index: 25;
+}
+
+/* ---------- Punto de sincronización (lo inserta shared/syncbadge.js junto al botón de sincronizar) ---------- */
+.sync-badge {
+  appearance: none;
+  width: 28px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sync-badge::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #8a8d91;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.sync-badge[data-state="ok"]::before { background: #2e9d5b; }
+.sync-badge[data-state="pending"]::before { background: #e0a100; }
+.sync-badge[data-state="offline"]::before { background: #8a8d91; }
+.sync-badge[data-state="error"]::before { background: #d64545; }
+.sync-badge[data-state="unknown"]::before { background: transparent; box-shadow: inset 0 0 0 2px #8a8d91; }
+.sync-badge[data-state="syncing"]::before { background: #3b82f6; animation: sync-pulse 1s ease-in-out infinite; }
+@keyframes sync-pulse { 50% { opacity: .35; } }
+.sync-pop {
+  position: fixed;
+  top: calc(56px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 400;
+  max-width: min(300px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.sync-pop[hidden] { display: none; }
+.sync-pop span { color: var(--ink-2); }
+
+/* ---------- Pregunta de confirmación (la crea shared/confirm.js) ---------- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0,0,0,.6);
+  animation: rise .18s ease-out both;
+}
+.confirm-box {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px 18px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.45);
+}
+.confirm-box h2 { margin: 0 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+.confirm-box p { margin: 0 0 4px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.confirm-actions { display: flex; gap: 8px; margin-top: 16px; }
+.confirm-btn {
+  appearance: none;
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  font: 700 15px var(--sans);
+  cursor: pointer;
+}
+.confirm-btn.confirm-ok { background: var(--btn-bg); color: var(--btn-ink); }
+.confirm-btn.confirm-ok.danger { background: #d64545; color: #fff; }
+.confirm-btn:active { transform: scale(.97); }

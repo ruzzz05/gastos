@@ -1,0 +1,8 @@
+{
+  "name": "gastos",
+  "version": "1.0.0",
+  "description": "Gastos: app instalable (PWA) de gastos y suscripciones.",
+  "scripts": { "test": "node tests/run.js" },
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true
+}
