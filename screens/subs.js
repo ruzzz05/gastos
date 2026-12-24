@@ -83,7 +83,7 @@
       return out;
     };
     const row = (s, endedRow) => `<button class="subrow ${s.paused || endedRow ? 'dim' : ''}" type="button" data-edit="${esc(s.id)}">
-      <span class="ico">${esc(s.name[0].toUpperCase())}</span>
+      <span class="ico" style="--k:${G.colorOf('Suscripciones')}">${esc(s.name[0].toUpperCase())}</span>
       <span class="tx"><b>${esc(s.name)}</b><small>${endedRow ? 'Terminó el ' + dayLabel(s.until) : detail(s)}</small></span>
       <span class="ma">${eur(s.amount)}<small>/${PERIOD[s.period]}</small></span></button>`;
 

@@ -29,7 +29,7 @@
 
   function openCategories() {
     G.openSheet('Categorías', `
-      ${G.CATEGORIES.map(c => `<div class="cb"><span class="ico">${esc(c[0])}</span><span>${esc(c)}</span>
+      ${G.CATEGORIES.map(c => `<div class="cb"><span class="ico" style="--k:${G.colorOf(c)}">${esc(c[0])}</span><span>${esc(c)}</span>
         ${c === 'Otros' ? '<span class="x"></span>' : `<button class="x" type="button" data-del="${esc(c)}" aria-label="Quitar ${esc(c)}">×</button>`}</div>`).join('')}
       <div class="cb"><input id="cat-new" class="field" type="text" maxlength="24" placeholder="Nueva categoría" autocomplete="off" aria-label="Nueva categoría" style="width:auto;flex:1;text-align:left"><button id="cat-add" class="btn small" type="button">Añadir</button></div>
       <p class="hint">Al quitar una categoría, sus gastos pasan a «Otros». «Otros» no se puede quitar.</p>`);

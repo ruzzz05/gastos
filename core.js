@@ -4,9 +4,9 @@
   const P = window.Planner;
   const KEY = 'gastos.v1';
   const NAMES = ['resumen', 'subs', 'auto', 'ajustes'];
-  const CAT_COLORS = { Supermercado: '#2FD08A', Restaurantes: '#FF8A5B', Transporte: '#5B9BFF', Suscripciones: '#B58CFF', Ocio: '#FFB547', Salud: '#5BD1E8', Hogar: '#F2C94C', Otros: '#7C8B99' };
+  const CAT_COLORS = { Supermercado: '#2FB67C', Restaurantes: '#F2784B', Transporte: '#4C8DF6', Suscripciones: '#9B6BF2', Ocio: '#F2B134', Salud: '#25B5C9', Hogar: '#E5658F', Otros: '#8A94A0' };
 
-  const EXTRA_COLORS = ['#FF6FA5', '#4DD4C1', '#9AD94A', '#FF9F6B', '#7E8CFF', '#E57BE5'];
+  const EXTRA_COLORS = ['#7BC043', '#D9534F', '#5C6BC0', '#26A69A', '#AB47BC', '#8D6E63'];
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -122,7 +122,7 @@
       G.openSheet('Nuevo gasto', `
         <input id="ex-amount" class="field amount-in" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" aria-label="Importe">
         <input id="ex-merchant" class="field" type="text" placeholder="¿Dónde? (Mercadona, Cine…)" autocomplete="off" aria-label="Dónde">
-        <div class="cats" id="ex-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        <div class="cats" id="ex-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}"><i style="background:${G.colorOf(c)}"></i>${esc(c)}</button>`).join('')}</div>
         <div class="sheet-actions"><button id="ex-save" class="btn big" type="button">Guardar gasto</button></div>`);
       let cat = null, picked = false;   // picked: la ha tocado el usuario y ya no se cambia sola
       const mark = () => document.querySelectorAll('#ex-cats [data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));

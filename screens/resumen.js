@@ -12,7 +12,7 @@
 
   const movRow = e => `<div class="sw-row" data-id="${esc(e.id)}"><button class="sw-del" type="button">Borrar</button>
     <div class="sw-body mv" data-edit="${esc(e.id)}">
-    <span class="ico">${esc((e.merchant || '?')[0].toUpperCase())}</span>
+    <span class="ico" style="--k:${G.colorOf(e.category)}">${esc((e.merchant || '?')[0].toUpperCase())}</span>
     <div class="tx"><b>${esc(e.merchant)}</b><small>${e.time ? esc(e.time) + ' · ' : ''}${esc(e.category)}</small></div>
     <span class="ma">${eur(e.amount)}</span></div></div>`;
 
@@ -28,16 +28,16 @@
   function categoryDetail(month, today, cat) {
     const total = P.categoryTotals(G.state.expenses, month, G.CATEGORIES).find(r => r.category === cat);
     return `<div class="cat-head"><button id="cat-back" class="ar" type="button" aria-label="Volver a las categorías">${ARROW_L}</button>
-      <span class="ico">${esc(cat[0])}</span><b>${esc(cat)}</b><span id="cat-total" class="ma">${eur(total ? total.spent : 0)}</span></div>
+      <span class="ico" style="--k:${G.colorOf(cat)}">${esc(cat[0])}</span><b>${esc(cat)}</b><span id="cat-total" class="ma">${eur(total ? total.spent : 0)}</span></div>
       ${movementsView(month, today, cat)}`;
   }
 
   function categoriesView(month) {
     const rows = P.categoryTotals(G.state.expenses, month, G.CATEGORIES);
     return `<div class="lst">${rows.map(r => `<div class="catrow" data-cat="${esc(r.category)}" role="button" tabindex="0">
-      <span class="ico">${esc(r.category[0])}</span>
+      <span class="ico" style="--k:${G.colorOf(r.category)}">${esc(r.category[0])}</span>
       <div class="tx"><b><span>${esc(r.category)}</span><span>${eur(r.spent)} <small>${r.pct}%</small></span></b>
-      <div class="p"><i style="width:${r.pct}%"></i></div></div></div>`).join('')}</div>`;
+      <div class="p" style="--k:${G.colorOf(r.category)}"><i style="width:${r.pct}%"></i></div></div></div>`).join('')}</div>`;
   }
 
   // Tocar un gasto deja corregir importe, nombre, fecha y categoría (la categoría cambia en todos los gastos de ese comercio)
@@ -49,7 +49,7 @@
       <input id="ed-merchant" class="field" type="text" autocomplete="off" aria-label="Dónde" value="${esc(ex.merchant)}">
       <label class="lbl">Fecha<input id="ed-date" class="field" type="date" max="${esc(G.todayISO())}" value="${esc(ex.date)}"></label>
       <label class="lbl">Hora<input id="ed-time" class="field" type="time" value="${esc(ex.time || '')}"></label>
-      <div class="cats" id="ed-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === ex.category ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
+      <div class="cats" id="ed-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === ex.category ? 'on' : ''}"><i style="background:${G.colorOf(c)}"></i>${esc(c)}</button>`).join('')}</div>
       <div class="sheet-actions"><button id="ed-save" class="btn big" type="button">Guardar</button></div>`);
     let cat = ex.category;
     $('ed-cats').onclick = e => {
@@ -95,6 +95,16 @@
     window.Anim.remove(row, () => { G.state.expenses = G.state.expenses.filter(x => x.id !== id); G.save(); G.render(); G.toast('Borrado: ' + ex.merchant); });
   }
 
+  // El círculo: un tramo por categoría (su parte del presupuesto) y el resto, gris
+  function ringGradient(month, stats) {
+    const rows = P.categoryTotals(G.state.expenses, month, G.CATEGORIES).filter(x => x.spent > 0).sort((a, b) => b.spent - a.spent);
+    const total = Math.max(G.state.budget, rows.reduce((s, x) => s + x.spent, 0)) || 1;
+    let at = 0; const stops = [];
+    rows.forEach(x => { const w = x.spent / total * 100; stops.push(`${G.colorOf(x.category)} ${at.toFixed(2)}% ${(at + w).toFixed(2)}%`); at += w; });
+    stops.push(`var(--soft2) ${at.toFixed(2)}% 100%`);
+    return `conic-gradient(${stops.join(',')})`;
+  }
+
   function render(el) {
     const today = G.todayISO(), month = G.viewMonth(), current = G.isCurrentMonth();
     const stats = P.monthStats(G.state.expenses, month, G.state.budget, today);
@@ -109,7 +119,7 @@
         <button id="month-next" class="ar" type="button" aria-label="Mes siguiente" ${current ? 'disabled' : ''}>${ARROW_R}</button>
       </div>
       ${current ? '' : '<button id="month-today" class="hoy" type="button">Volver a hoy</button>'}
-      <div class="ringc"><div class="rw"><i class="ring ${stats.over ? 'over' : ''}" style="--p:${stats.pct}%"></i>
+      <div class="ringc"><div class="rw"><i class="ring ${stats.over ? 'over' : ''}" style="background:${ringGradient(month, stats)}"></i>
         <div><b id="ring-main" data-count="${Math.abs(stats.left)}" data-group="1" data-suffix=" €">${eur0(Math.abs(stats.left))}</b><small id="ring-sub">${sub}</small></div></div></div>
       <p class="sub-ring"><b>${eur0(stats.spent)}</b> de ${eur0(G.state.budget)}</p>
       ${pend ? `<button id="go-pend" class="pendchip" type="button"><i></i>${pend} por revisar</button>` : ''}

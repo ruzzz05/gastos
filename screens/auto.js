@@ -11,7 +11,7 @@
       <div class="screen-title">Por revisar</div>
       <div class="lst">${list.map(p => `<div class="sw-row" data-id="${esc(p.id)}"><button class="sw-del" type="button">Borrar</button>
         <div class="sw-body pend">
-          <span class="ico">${esc(p.merchant[0].toUpperCase())}</span>
+          <span class="ico" style="--k:${G.colorOf(p.category)}">${esc(p.merchant[0].toUpperCase())}</span>
           <div class="tx"><b>${esc(p.merchant)}</b>
             <select data-cat="${esc(p.id)}" aria-label="Categoría de ${esc(p.merchant)}">${G.CATEGORIES.map(c => `<option ${c === p.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           <span class="ma">${eur(p.amount)}</span>
