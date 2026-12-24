@@ -4,7 +4,7 @@
   const P = window.Planner;
   const { $, esc, eur0 } = G;
 
-  const ROW_ICONS = { budget: '€', cats: '▦', export: '↓' };
+  const ROW_ICONS = { budget: '€', cats: '▦', export: '↓', widget: '◧' };
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 
   function download(name, text) {
@@ -55,6 +55,7 @@
         ${row('budget', 'Presupuesto mensual', eur0(G.state.budget))}
         ${row('cats', 'Categorías', String(G.CATEGORIES.length))}
         ${row('export', 'Exportar datos', 'CSV')}
+        ${row('widget', 'Actualizar widget', 'ahora')}
       </div>
       <p class="hint">Los datos se guardan en este móvil.</p>`;
     el.onclick = e => {
@@ -63,6 +64,10 @@
       const k = b.dataset.set;
       if (k === 'budget') openBudget();
       else if (k === 'cats') openCategories();
+      else if (k === 'widget') {
+        G.toast('Actualizando el widget…');
+        (G.publishWidget ? G.publishWidget() : Promise.resolve('La nube aún no ha cargado')).then(err => G.toast(err ? 'No se pudo: ' + err : 'Widget actualizado', 4000));
+      }
       else if (k === 'export') {
         if (!P.confirmed(G.state.expenses).length) { G.toast('No hay gastos que exportar'); return; }
         download(`gastos-${G.todayISO()}.csv`, P.toCSV(G.state.expenses));

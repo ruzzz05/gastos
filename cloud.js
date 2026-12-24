@@ -61,15 +61,21 @@ const isEmpty = () => !G.state.expenses.length && !G.state.subs.length && !G.sta
 const ROOT = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/`;
 async function publishWidget() {
   try {
-    if (uid() !== (window.GastosConfig || {}).inboxOwnerUid) return;
+    if (uid() !== (window.GastosConfig || {}).inboxOwnerUid) return 'Esta cuenta no es la dueña del widget';
     const today = G.todayISO();
     const st = P.monthStats(G.state.expenses, today.slice(0, 7), G.state.budget, today);
     await request('PATCH', ROOT + 'widgetPublic/resumen', { fields: {
       left: { doubleValue: Math.round(st.left * 100) / 100 }, spent: { doubleValue: Math.round(st.spent * 100) / 100 },
       budget: { doubleValue: G.state.budget }, month: { stringValue: today.slice(0, 7) }, at: { integerValue: String(Date.now()) }
     } });
-  } catch (e) { /* el widget solo se queda con el dato anterior */ }
+    return '';
+  } catch (e) { return String(e && e.message || e); }   // el widget solo se queda con el dato anterior
 }
+// Botón de Ajustes: publica ya y dice qué ha pasado
+G.publishWidget = async () => {
+  if (!M || !M.auth || !M.auth.currentUser) return 'Sin sesión';
+  return publishWidget();
+};
 
 async function push() {
   if (!G.state.updatedAt) { G.state.updatedAt = Date.now(); G.save({ touch: false }); }
