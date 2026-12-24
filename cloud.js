@@ -55,33 +55,16 @@ async function request(method, url, body) {
 const snapshot = () => ({ expenses: G.state.expenses, subs: G.state.subs, budget: G.state.budget, categories: G.state.categories, removed: G.state.removed || [] });
 const isEmpty = () => !G.state.expenses.length && !G.state.subs.length && !G.state.updatedAt;
 
-// ---------- Widget de la app de Claude
-// El widget no puede iniciar sesión, así que lee un documento público con solo lo que enseña (lo que queda del mes)
-// en una dirección secreta: widgetPublic/{código}. El código es de la cuenta y se guarda en users/{uid}/gastos/widget.
+// ---------- Widget
+// El widget no puede iniciar sesión, así que lee un documento público (widgetPublic/resumen) con solo lo que enseña:
+// lo que queda del mes. Solo lo escribe la cuenta dueña (config.js); las reglas de Firestore lo comprueban.
 const ROOT = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/`;
-const WID_KEY = 'gastos.widgetId.';
-const isWid = k => typeof k === 'string' && /^[0-9a-f]{32}$/.test(k);
-async function widgetId() {
-  const local = store.get(WID_KEY + uid());
-  if (isWid(local)) { G.widgetId = local; }
-  const url = ROOT + `users/${uid()}/gastos/widget`;
-  const doc = await request('GET', url);
-  let id = doc && doc.fields && doc.fields.id && doc.fields.id.stringValue;
-  if (!isWid(id)) {
-    id = isWid(local) ? local : Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
-    await request('PATCH', url, { fields: { id: { stringValue: id } } });
-  }
-  store.set(WID_KEY + uid(), id);
-  G.widgetId = id;
-  if (G.render) G.render();
-  return id;
-}
 async function publishWidget() {
   try {
-    const id = G.widgetId || await widgetId();
+    if (uid() !== (window.GastosConfig || {}).inboxOwnerUid) return;
     const today = G.todayISO();
     const st = P.monthStats(G.state.expenses, today.slice(0, 7), G.state.budget, today);
-    await request('PATCH', ROOT + `widgetPublic/${id}`, { fields: {
+    await request('PATCH', ROOT + 'widgetPublic/resumen', { fields: {
       left: { doubleValue: Math.round(st.left * 100) / 100 }, spent: { doubleValue: Math.round(st.spent * 100) / 100 },
       budget: { doubleValue: G.state.budget }, month: { stringValue: today.slice(0, 7) }, at: { integerValue: String(Date.now()) }
     } });

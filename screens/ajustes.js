@@ -4,7 +4,7 @@
   const P = window.Planner;
   const { $, esc, eur0 } = G;
 
-  const ROW_ICONS = { budget: '€', cats: '▦', export: '↓', widget: '◧' };
+  const ROW_ICONS = { budget: '€', cats: '▦', export: '↓' };
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 
   function download(name, text) {
@@ -55,7 +55,6 @@
         ${row('budget', 'Presupuesto mensual', eur0(G.state.budget))}
         ${row('cats', 'Categorías', String(G.CATEGORIES.length))}
         ${row('export', 'Exportar datos', 'CSV')}
-        ${row('widget', 'Código del widget', G.widgetId ? 'ver' : '…')}
       </div>
       <p class="hint">Los datos se guardan en este móvil.</p>`;
     el.onclick = e => {
@@ -64,13 +63,6 @@
       const k = b.dataset.set;
       if (k === 'budget') openBudget();
       else if (k === 'cats') openCategories();
-      else if (k === 'widget') {
-        if (!G.widgetId) { G.toast('Aún no hay código: abre con conexión'); return; }
-        G.openSheet('Código del widget', `<input id="wid" class="field" type="text" readonly value="${esc(G.widgetId)}" aria-label="Código del widget">
-          <p class="hint">Pégalo en el widget de la app de Claude. Es secreto: quien lo tenga puede ver lo que te queda del mes, nada más.</p>
-          <div class="sheet-actions"><button id="wid-copy" class="btn big" type="button">Copiar</button></div>`);
-        $('wid-copy').onclick = () => { $('wid').select(); if (navigator.clipboard) navigator.clipboard.writeText(G.widgetId).catch(() => {}); G.toast('Código copiado'); };
-      }
       else if (k === 'export') {
         if (!P.confirmed(G.state.expenses).length) { G.toast('No hay gastos que exportar'); return; }
         download(`gastos-${G.todayISO()}.csv`, P.toCSV(G.state.expenses));
