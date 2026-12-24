@@ -1,5 +1,5 @@
 // Cambia VERSION cuando modifiques archivos de la app para forzar la actualización.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `gastos-${VERSION}`;
 
 const SHELL = [

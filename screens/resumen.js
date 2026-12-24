@@ -10,7 +10,7 @@
   const ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   const monthKey = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}`;
 
-  const movRow = e => `<div class="sw-row" data-id="${esc(e.id)}"><button class="sw-del" type="button">Borrar</button>
+  const movRow = e => `<div class="sw-row" data-id="${esc(e.id)}"><button class="sw-del" type="button" aria-label="Borrar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></span></button>
     <div class="sw-body mv" data-edit="${esc(e.id)}">
     <span class="dot" style="background:${G.colorOf(e.category)}"></span>
     <div class="tx"><b>${esc(e.merchant)}</b><small>${e.time ? esc(e.time) + ' · ' : ''}${esc(e.category)}</small></div>

@@ -71,7 +71,9 @@ small { font-size: 12px; color: var(--ink-3); }
 .lst .dh:first-child { padding-top: 12px; }
 .dh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink-3); padding: 16px 0 6px; text-transform: capitalize; }
 .sw-row { position: relative; overflow: hidden; }
-.sw-del { visibility: hidden; position: absolute; top: 0; right: 0; bottom: 0; width: 88px; border: 0; background: var(--bad); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+.sw-del { visibility: hidden; position: absolute; top: 0; right: 0; bottom: 0; width: 80px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.sw-del span { width: 44px; height: 44px; border-radius: 50%; background: var(--bad); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(229,72,77,.35); }
+.sw-del svg { width: 20px; height: 20px; }
 .sw-row.sw-on .sw-del { visibility: visible; }
 .sw-body { position: relative; background: var(--surface); will-change: transform; touch-action: pan-y; }
 .mv, .pend, .catrow, .subrow { display: flex; align-items: center; gap: 14px; padding: 12px 0; }

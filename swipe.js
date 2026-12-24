@@ -2,7 +2,7 @@
 //   Swipe.attach(contenedor, '.fila', id => borrar(id))   // cada fila lleva data-id
 // La fila se desplaza y deja ver un botón "Borrar"; al tocarlo (o al deslizar hasta el final) se borra.
 (function (root) {
-  const W = 88;   // ancho del botón de borrar
+  const W = 80;   // ancho del botón de borrar
   function attach(container, selector, cb) {
     if (!container) return;
     container._swipeCb = cb;                 // se puede volver a llamar tras repintar: solo se engancha una vez
