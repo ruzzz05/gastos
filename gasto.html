@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E3B43">
+<title>Nuevo gasto</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0E3B43; color: #E9D8B4; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center; }
+  p { margin: 0; font-size: 17px; opacity: .8; }
+  a { display: block; width: 240px; padding: 14px 0; border-radius: 999px; background: #E9D8B4; color: #0E3B43; font-weight: 600; font-size: 17px; text-decoration: none; }
+  a.quiet { background: none; color: #E9D8B4; border: 1px solid #E9D8B455; }
+</style>
+</head>
+<body>
+<main>
+  <p>Abriendo Atajos…</p>
+  <a id="go" href="shortcuts://run-shortcut?name=Gasto">Apuntar gasto</a>
+  <a class="quiet" href="index.html?nuevo=1">Abrir Gastos</a>
+</main>
+<script>
+  // Salta al Atajo «Gasto» (hay que haberlo creado con ese nombre en la app Atajos)
+  setTimeout(function () { location.href = document.getElementById('go').href; }, 150);
+</script>
+</body>
+</html>

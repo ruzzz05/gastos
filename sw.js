@@ -1,9 +1,9 @@
 // Cambia VERSION cuando modifiques archivos de la app para forzar la actualización.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `gastos-${VERSION}`;
 
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'gastos.css', 'config.js', 'gastoscore.js', 'core.js', 'main.js',
+  './', 'index.html', 'gasto.html', 'manifest.webmanifest', 'gastos.css', 'config.js', 'gastoscore.js', 'core.js', 'main.js',
   'cloud.js', 'inbox.js', 'screens/resumen.js', 'screens/subs.js', 'screens/auto.js', 'screens/ajustes.js',
   'shared/styles.css', 'shared/anim.css', 'shared/auth.js', 'shared/authcore.js', 'shared/synccore.js',
   'shared/syncbadge.js', 'shared/confirm.js', 'shared/palettecore.js', 'shared/palette.js', 'shared/animcore.js',
