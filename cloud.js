@@ -64,7 +64,11 @@ async function publishWidget() {
     if (uid() !== (window.GastosConfig || {}).inboxOwnerUid) return 'Esta cuenta no es la dueña del widget';
     const today = G.todayISO();
     const st = P.monthStats(G.state.expenses, today.slice(0, 7), G.state.budget, today);
+    // Gastado por categoría este mes (las que tienen gasto, de más a menos), para el widget
+    const cats = P.categoryTotals(G.state.expenses, today.slice(0, 7), G.CATEGORIES).filter(r => r.spent > 0)
+      .sort((a, b) => b.spent - a.spent).slice(0, 8).map(r => [r.category, Math.round(r.spent * 100) / 100]);
     await request('PATCH', ROOT + 'widgetPublic/resumen', { fields: {
+      cats: { stringValue: JSON.stringify(cats) },
       left: { doubleValue: Math.round(st.left * 100) / 100 }, spent: { doubleValue: Math.round(st.spent * 100) / 100 },
       budget: { doubleValue: G.state.budget }, month: { stringValue: today.slice(0, 7) }, at: { integerValue: String(Date.now()) }
     } });
