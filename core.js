@@ -35,6 +35,7 @@
   const screens = {};
   let current = null;
   let toastTimer;
+  let backTo = 'resumen';
   let lastIds = [];   // ids de gastos y suscripciones en el último guardado
   const now = new Date();
   const view = { y: now.getFullYear(), m: now.getMonth(), tab: 0 };   // mes que se enseña y pestaña del resumen
@@ -94,6 +95,11 @@
     go(name) {
       const prev = current;
       current = name;
+      // Resumen y Suscripciones van en la barra de abajo; Por revisar y Ajustes se abren desde el resumen y tienen «volver»
+      const sub = name === 'auto' || name === 'ajustes';
+      if (sub && prev && prev !== name && prev !== 'auto' && prev !== 'ajustes') backTo = prev;
+      $('back').hidden = !sub;
+      $('open-settings').hidden = sub;
       NAMES.forEach(n => $('screen-' + n).classList.toggle('hidden', n !== name));
       document.querySelectorAll('#dock [data-screen]').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
       G.render();
@@ -116,7 +122,7 @@
       G.openSheet('Nuevo gasto', `
         <input id="ex-amount" class="field amount-in" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off" aria-label="Importe">
         <input id="ex-merchant" class="field" type="text" placeholder="¿Dónde? (Mercadona, Cine…)" autocomplete="off" aria-label="Dónde">
-        <div class="cats" id="ex-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}"><i style="background:${G.colorOf(c)}"></i>${esc(c)}</button>`).join('')}</div>
+        <div class="cats" id="ex-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
         <div class="sheet-actions"><button id="ex-save" class="btn big" type="button">Guardar gasto</button></div>`);
       let cat = null, picked = false;   // picked: la ha tocado el usuario y ya no se cambia sola
       const mark = () => document.querySelectorAll('#ex-cats [data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
@@ -189,6 +195,8 @@
       $('sheet-close').onclick = G.closeSheet;
       $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) G.closeSheet(); });
       document.querySelectorAll('#dock [data-screen]').forEach(b => { b.onclick = () => G.go(b.dataset.screen); });
+      $('open-settings').onclick = () => G.go('ajustes');
+      $('back').onclick = () => G.go(backTo);
       G.tabInd = window.Anim.indicator($('dock'), '[data-screen]');
       document.addEventListener('keydown', e => { if (e.key === 'Escape') G.closeSheet(); });
       $('dock-add').onclick = G.openExpenseSheet;

@@ -10,11 +10,11 @@
   const ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   const monthKey = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}`;
 
-  const movRow = e => `<div class="mv" data-edit="${esc(e.id)}">
-    <span class="ico" style="--k:${G.colorOf(e.category)}">${esc((e.merchant || '?')[0].toUpperCase())}</span>
-    <div class="tx"><b>${esc(e.merchant)}</b><small>${e.time ? esc(e.time) + ' · ' : ''}${esc(e.category)}${e.source === 'auto' ? ' · automático' : e.source === 'sub' ? ' · suscripción' : ''}</small></div>
-    <span class="ma">${eur(e.amount)}</span>
-    <button class="x" type="button" data-del="${esc(e.id)}" aria-label="Borrar ${esc(e.merchant)}">×</button></div>`;
+  const movRow = e => `<div class="sw-row" data-id="${esc(e.id)}"><button class="sw-del" type="button">Borrar</button>
+    <div class="sw-body mv" data-edit="${esc(e.id)}">
+    <span class="ico">${esc((e.merchant || '?')[0].toUpperCase())}</span>
+    <div class="tx"><b>${esc(e.merchant)}</b><small>${e.time ? esc(e.time) + ' · ' : ''}${esc(e.category)}</small></div>
+    <span class="ma">${eur(e.amount)}</span></div></div>`;
 
   // cat (opcional): solo los gastos de esa categoría
   function movementsView(month, today, cat) {
@@ -28,27 +28,16 @@
   function categoryDetail(month, today, cat) {
     const total = P.categoryTotals(G.state.expenses, month, G.CATEGORIES).find(r => r.category === cat);
     return `<div class="cat-head"><button id="cat-back" class="ar" type="button" aria-label="Volver a las categorías">${ARROW_L}</button>
-      <span class="ico" style="--k:${G.colorOf(cat)}">${esc(cat[0])}</span><b>${esc(cat)}</b><span id="cat-total" class="ma">${eur(total ? total.spent : 0)}</span></div>
+      <span class="ico">${esc(cat[0])}</span><b>${esc(cat)}</b><span id="cat-total" class="ma">${eur(total ? total.spent : 0)}</span></div>
       ${movementsView(month, today, cat)}`;
   }
 
   function categoriesView(month) {
     const rows = P.categoryTotals(G.state.expenses, month, G.CATEGORIES);
     return `<div class="lst">${rows.map(r => `<div class="catrow" data-cat="${esc(r.category)}" role="button" tabindex="0">
-      <span class="ico" style="--k:${G.colorOf(r.category)}">${esc(r.category[0])}</span>
+      <span class="ico">${esc(r.category[0])}</span>
       <div class="tx"><b><span>${esc(r.category)}</span><span>${eur(r.spent)} <small>${r.pct}%</small></span></b>
-      <div class="p" style="--k:${G.colorOf(r.category)}"><i style="width:${r.pct}%"></i></div></div></div>`).join('')}</div>`;
-  }
-
-  function evolutionView(month, stats, current, today) {
-    const list = P.confirmed(G.state.expenses);
-    const series = P.dailySeries(list, month);
-    const limit = G.state.budget / series.length;
-    const max = Math.max(limit * 1.4, ...series);
-    const todayIdx = current ? Number(today.slice(8, 10)) - 1 : -1;
-    return `<div class="evo-wrap"><div class="evo">${series.map((v, i) => `<span class="${i === todayIdx ? 't' : v > limit ? 'over' : ''}" style="height:${Math.max(2, Math.round(v / max * 100))}%"></span>`).join('')}<i class="line" style="bottom:${Math.round(limit / max * 100)}%"></i></div>
-      <div class="evn"><span>1</span><span>Límite diario ${eur0(limit)}</span><span>${series.length}</span></div>
-      <p class="note">${current ? `A este ritmo cerrarás en <b>${eur0(stats.forecast)}</b>` : `Cerraste el mes en <b>${eur0(stats.spent)}</b>`}, ${stats.spent <= G.state.budget ? 'por debajo' : 'por encima'} de los <b>${eur0(G.state.budget)}</b> del presupuesto.</p></div>`;
+      <div class="p"><i style="width:${r.pct}%"></i></div></div></div>`).join('')}</div>`;
   }
 
   // Tocar un gasto deja corregir importe, nombre, fecha y categoría (la categoría cambia en todos los gastos de ese comercio)
@@ -60,7 +49,7 @@
       <input id="ed-merchant" class="field" type="text" autocomplete="off" aria-label="Dónde" value="${esc(ex.merchant)}">
       <label class="lbl">Fecha<input id="ed-date" class="field" type="date" max="${esc(G.todayISO())}" value="${esc(ex.date)}"></label>
       <label class="lbl">Hora<input id="ed-time" class="field" type="time" value="${esc(ex.time || '')}"></label>
-      <div class="cats" id="ed-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === ex.category ? 'on' : ''}"><i style="background:${G.colorOf(c)}"></i>${esc(c)}</button>`).join('')}</div>
+      <div class="cats" id="ed-cats">${G.CATEGORIES.map(c => `<button type="button" data-cat="${esc(c)}" class="${c === ex.category ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
       <div class="sheet-actions"><button id="ed-save" class="btn big" type="button">Guardar</button></div>`);
     let cat = ex.category;
     $('ed-cats').onclick = e => {
@@ -100,27 +89,34 @@
     };
   }
 
+  function deleteExpense(id, row) {
+    const ex = G.state.expenses.find(x => x.id === id);
+    if (!ex) return;
+    window.Anim.remove(row, () => { G.state.expenses = G.state.expenses.filter(x => x.id !== id); G.save(); G.render(); G.toast('Borrado: ' + ex.merchant); });
+  }
+
   function render(el) {
     const today = G.todayISO(), month = G.viewMonth(), current = G.isCurrentMonth();
     const stats = P.monthStats(G.state.expenses, month, G.state.budget, today);
-    const sub = stats.left < 0 ? 'te pasaste' : `${current ? stats.restDays : P.daysInMonth(month)} días`;
-    const content = [() => movementsView(month, today), () => (G.view.cat ? categoryDetail(month, today, G.view.cat) : categoriesView(month)), () => evolutionView(month, stats, current, today)][G.view.tab]();
+    const sub = stats.left < 0 ? 'te pasaste' : 'te quedan';
+    const pend = P.pendingList(G.state.expenses).length;
+    const content = [() => movementsView(month, today), () => (G.view.cat ? categoryDetail(month, today, G.view.cat) : categoriesView(month))][Math.min(G.view.tab, 1)]();
 
     el.innerHTML = `
-      <div class="tbar">
-        <div class="mnav">
-          <button id="month-prev" class="ar" type="button" aria-label="Mes anterior">${ARROW_L}</button>
-          <b id="month-label" role="button" tabindex="0" aria-label="Elegir mes">${MONTHS[G.view.m]} ${G.view.y}</b>
-          <button id="month-next" class="ar" type="button" aria-label="Mes siguiente" ${current ? 'disabled' : ''}>${ARROW_R}</button>
-        </div>
-        ${current ? '' : '<button id="month-today" class="hoy" type="button">Hoy</button>'}
+      <div class="mnav">
+        <button id="month-prev" class="ar" type="button" aria-label="Mes anterior">${ARROW_L}</button>
+        <b id="month-label" role="button" tabindex="0" aria-label="Elegir mes">${MONTHS[G.view.m]} ${G.view.y}</b>
+        <button id="month-next" class="ar" type="button" aria-label="Mes siguiente" ${current ? 'disabled' : ''}>${ARROW_R}</button>
       </div>
+      ${current ? '' : '<button id="month-today" class="hoy" type="button">Volver a hoy</button>'}
       <div class="ringc"><div class="rw"><i class="ring ${stats.over ? 'over' : ''}" style="--p:${stats.pct}%"></i>
         <div><b id="ring-main" data-count="${Math.abs(stats.left)}" data-group="1" data-suffix=" €">${eur0(Math.abs(stats.left))}</b><small id="ring-sub">${sub}</small></div></div></div>
-      <div id="chips" class="chips2"><span><span data-count="${stats.spent}" data-group="1" data-suffix=" €">${eur0(stats.spent)}</span> gastado</span><span><span data-count="${stats.perDay}" data-group="1" data-suffix=" €">${eur0(stats.perDay)}</span> al día</span><span>${current ? eur0(stats.forecast) + ' previsión' : 'Cerrado'}</span></div>
-      <div class="sgm" role="tablist">${['Movimientos', 'Categorías', 'Evolución'].map((t, i) => `<button type="button" role="tab" data-view="${i}" aria-selected="${G.view.tab === i}" class="${G.view.tab === i ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <p class="sub-ring"><b>${eur0(stats.spent)}</b> de ${eur0(G.state.budget)}</p>
+      ${pend ? `<button id="go-pend" class="pendchip" type="button"><i></i>${pend} por revisar</button>` : ''}
+      <div class="sgm" role="tablist">${['Movimientos', 'Categorías'].map((t, i) => `<button type="button" role="tab" data-view="${i}" aria-selected="${G.view.tab === i}" class="${G.view.tab === i ? 'on' : ''}">${t}</button>`).join('')}</div>
       ${content}`;
 
+    window.Swipe.attach(el, '.sw-row', deleteExpense);
     const goMonth = k => { G.view.m += k; if (G.view.m < 0) { G.view.m = 11; G.view.y--; } else if (G.view.m > 11) { G.view.m = 0; G.view.y++; } G.view.tab = 0; G.view.cat = null; G.render(); };
     $('month-prev').onclick = () => goMonth(-1);
     $('month-next').onclick = () => { if (!G.isCurrentMonth()) goMonth(1); };
@@ -129,19 +125,12 @@
     const hoy = $('month-today');
     if (hoy) hoy.onclick = () => { const t = new Date(); G.view.y = t.getFullYear(); G.view.m = t.getMonth(); G.view.tab = 0; G.render(); };
     el.onclick = e => {
-      const v = e.target.closest('[data-view]'), d = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+      const v = e.target.closest('[data-view]'), ed = e.target.closest('[data-edit]');
       const cat = e.target.closest('[data-cat]'), back = e.target.closest('#cat-back');
-      if (v) { G.view.tab = Number(v.dataset.view); G.view.cat = null; G.render(); }
+      if (e.target.closest('#go-pend')) G.go('auto');
+      else if (v) { G.view.tab = Number(v.dataset.view); G.view.cat = null; G.render(); }
       else if (back) { G.view.cat = null; G.render(); }
       else if (cat) { G.view.cat = cat.dataset.cat; G.render(); }
-      else if (d) {
-        const ex = G.state.expenses.find(x => x.id === d.dataset.del);
-        if (!ex) return;
-        window.AppConfirm({ title: `¿Borrar «${ex.merchant}»?`, text: `${eur(ex.amount)} del ${ex.date.split('-').reverse().join('/')}. No se puede deshacer.`, okLabel: 'Borrar' }).then(ok => {
-          if (!ok) return;
-          window.Anim.remove(d.closest('.mv'), () => { G.state.expenses = G.state.expenses.filter(x => x.id !== ex.id); G.save(); G.render(); G.toast('Gasto borrado'); });
-        });
-      }
       else if (ed) openEditDate(ed.dataset.edit);
     };
   }
