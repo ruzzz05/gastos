@@ -4,7 +4,7 @@
 //   users/{uid}/gastosInbox/{id} -> el buzón de cada cuenta. El Atajo escribe sin sesión, con la clave de la cuenta.
 //   users/{uid}/gastos/inbox     -> esa clave (campo k). La crea la app la primera vez; las reglas de Firestore la comprueban.
 //   gastosInbox/{id}             -> el buzón antiguo común: solo lo recoge la cuenta dueña (config.js).
-import { firebaseConfig } from 'shared/firebase-config.js';
+import { firebaseConfig } from './shared/firebase-config.js';
 
 const G = window.Gastos;
 const P = window.Planner;

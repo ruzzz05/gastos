@@ -194,6 +194,11 @@
       $('dock-add').onclick = G.openExpenseSheet;
       G.takePaymentFromUrl();
       G.go('resumen');
+      // ?nuevo=1 (el botón del widget) abre directamente la hoja de nuevo gasto
+      if (new URLSearchParams(location.search).has('nuevo')) {
+        try { history.replaceState(null, '', location.pathname); } catch (err) { /* sin historial */ }
+        setTimeout(G.openExpenseSheet, 300);
+      }
     }
   };
   lastIds = idsOf(G.state);
