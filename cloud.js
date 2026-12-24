@@ -48,7 +48,12 @@ async function request(method, url, body) {
     body: body ? JSON.stringify(body) : undefined
   });
   if (res.status === 404) return null; // todavía no hay copia
-  if (!res.ok) throw new Error('Firestore respondió ' + res.status);
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    const err = new Error('Firestore respondió ' + res.status);
+    err.conflict = [400, 409, 412].includes(res.status) && /FAILED_PRECONDITION|ABORTED|ALREADY_EXISTS|already exists/i.test(text);
+    throw err;
+  }
   return res.json();
 }
 
@@ -81,13 +86,43 @@ G.publishWidget = async () => {
   return publishWidget();
 };
 
+// Lee la nube, la junta con lo del móvil y escribe solo si nadie la ha tocado entre medias (shared/safepush.js)
 async function push() {
   if (!G.state.updatedAt) { G.state.updatedAt = Date.now(); G.save({ touch: false }); }
-  await request('PATCH', `${docUrl()}?updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=json`,
-    S.toFirestoreFields({ updatedAt: G.state.updatedAt, json: JSON.stringify(snapshot()) }));
-  pending = false;
-  store.del(PENDING_KEY);
-  markOk();
+  let remoteAt = 0, sentAt = 0;
+  await window.SafePush.safePush({
+    read: async () => {
+      const doc = await request('GET', docUrl());
+      const raw = S.fromFirestoreDoc(doc);
+      remoteAt = raw ? raw.updatedAt : 0;
+      return doc ? { doc: raw && P.parseCloudState(raw.json), updateTime: doc.updateTime } : null;
+    },
+    build: remote => {
+      if (remote) {
+        Object.assign(G.state, P.mergeStates(snapshot(), remote, remoteAt > G.state.updatedAt),
+          { updatedAt: Math.max(G.state.updatedAt, remoteAt + 1) });
+        G.save({ touch: false }); G.render();
+      }
+      sentAt = G.state.updatedAt;
+      return { updatedAt: sentAt, json: JSON.stringify(snapshot()) };
+    },
+    write: async (state, updateTime) => {
+      const cond = updateTime ? 'currentDocument.updateTime=' + encodeURIComponent(updateTime) : 'currentDocument.exists=false';
+      try {
+        await request('PATCH', `${docUrl()}?updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=json&${cond}`, S.toFirestoreFields(state));
+        return true;
+      } catch (err) {
+        if (err.conflict) return false;
+        throw err;
+      }
+    }
+  });
+  // Si el usuario cambió algo mientras se subía, queda pendiente para la siguiente subida
+  if (G.state.updatedAt === sentAt) {
+    pending = false;
+    store.del(PENDING_KEY);
+    markOk();
+  }
   publishWidget();
 }
 

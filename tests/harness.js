@@ -18,7 +18,15 @@
     }
   };
 
-  window.finish = function () {
+  const waiting = [];
+  window.testAsync = function (name, fn) {
+    waiting.push(Promise.resolve().then(fn).then(
+      () => results.push({ ok: true, name }),
+      e => results.push({ ok: false, name, msg: e && e.message ? e.message : String(e) })));
+  };
+
+  window.finish = async function () {
+    await Promise.all(waiting);
     const failed = results.filter(r => !r.ok).length;
     const lines = results.map(r => (r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.ok ? '' : '  -> ' + r.msg));
     lines.push(`SUMMARY passed=${results.length - failed} failed=${failed}`);
