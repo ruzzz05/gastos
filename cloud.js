@@ -43,6 +43,7 @@ const docUrl = () => `https://firestore.googleapis.com/v1/projects/${firebaseCon
 async function request(method, url, body) {
   const token = await M.auth.currentUser.getIdToken();
   const res = await fetch(url, {
+    cache: 'no-store',
     method,
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined
@@ -99,9 +100,12 @@ async function push() {
     },
     build: remote => {
       if (remote) {
-        Object.assign(G.state, P.mergeStates(snapshot(), remote, remoteAt > G.state.updatedAt),
+        const before = snapshot();
+        Object.assign(G.state, P.mergeStates(before, remote, remoteAt > G.state.updatedAt),
           { updatedAt: Math.max(G.state.updatedAt, remoteAt + 1) });
-        G.save({ touch: false }); G.render();
+        G.save({ touch: false });
+        // Repintar solo si ha llegado algo: repintar pierde lo que se esté eligiendo
+        if (!window.SafePush.sameData(before, snapshot())) G.render();
       }
       sentAt = G.state.updatedAt;
       return { updatedAt: sentAt, json: JSON.stringify(snapshot()) };

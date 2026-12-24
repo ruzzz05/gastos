@@ -13,7 +13,14 @@
     }
     throw new Error('La nube está cambiando a la vez; se reintentará.');
   }
-  const api = { safePush };
+  // Mismo contenido aunque venga en otro orden (para no repintar la pantalla sin motivo)
+  function sameData(a, b) {
+    const byId = list => [...(list || [])].sort((x, y) => String(x && x.id || x).localeCompare(String(y && y.id || y)));
+    const norm = s => JSON.stringify([byId(s.expenses), byId(s.subs), s.budget, s.categories, byId(s.removed)]);
+    return norm(a) === norm(b);
+  }
+
+  const api = { safePush, sameData };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SafePush = api;
 })(typeof window !== 'undefined' ? window : globalThis);

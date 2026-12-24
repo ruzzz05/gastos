@@ -21,7 +21,7 @@ const store = {
 
 async function call(method, url, body) {
   const token = await M.auth.currentUser.getIdToken();
-  const res = await fetch(url, {
+  const res = await fetch(url, { cache: 'no-store',
     method,
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined

@@ -55,7 +55,7 @@
       const touch = !(opts && opts.touch === false);
       // Lo que había y ya no está se apunta como borrado (solo si el cambio es del usuario)
       const ids = idsOf(G.state);
-      if (touch) { G.state.updatedAt = Date.now(); G.state.removed = P.trackRemoved(G.state.removed, lastIds, ids); }
+      if (touch) { G.state.updatedAt = Math.max(Date.now(), G.state.updatedAt + 1); G.state.removed = P.trackRemoved(G.state.removed, lastIds, ids); }
       lastIds = ids;
       try { localStorage.setItem(KEY, JSON.stringify(G.state)); } catch (e) { G.toast('No se pudo guardar en el móvil'); }
       G.updateBadge();

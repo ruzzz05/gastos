@@ -1,5 +1,5 @@
 // Cambia VERSION cuando modifiques archivos de la app para forzar la actualización.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE = `gastos-${VERSION}`;
 
 const SHELL = [
@@ -54,6 +54,8 @@ async function staleWhileRevalidate(request) {
 }
 
 self.addEventListener('fetch', event => {
+  // Las lecturas de Firestore y del login van siempre a la red: una copia guardada daría cifras viejas
+  if (new URL(event.request.url).hostname.endsWith('.googleapis.com')) return;
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);

@@ -57,3 +57,10 @@ testAsync('no escribe encima de un documento dañado', async () => {
   assert.ok(await rejects(SafePush.safePush({ read: async () => ({ doc: null, updateTime: 1 }), build: () => sst(), write: async () => { writes++; return true; } })));
   assert.eq(writes, 0);
 });
+
+test('sameData: mismo contenido en otro orden no obliga a repintar', () => {
+  const a = sst({ expenses: [sx('1'), sx('2')], removed: ['z'] });
+  assert.ok(SafePush.sameData(a, sst({ expenses: [sx('2'), sx('1')], removed: ['z'] })));
+  assert.ok(!SafePush.sameData(a, sst({ expenses: [sx('1')] })));
+  assert.ok(!SafePush.sameData(a, sst({ expenses: [sx('1'), sx('2')], budget: 900 })));
+});
