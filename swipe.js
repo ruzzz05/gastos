@@ -12,7 +12,7 @@
     let row = null, startX = 0, startY = 0, dx = 0, mode = '', opened = null;
 
     const body = r => r.querySelector('.sw-body');
-    const set = (r, x, anim) => { const b = body(r); if (!b) return; b.style.transition = anim ? 'transform .22s cubic-bezier(.2,.8,.2,1)' : 'none'; b.style.transform = x ? `translateX(${x}px)` : ''; };
+    const set = (r, x, anim) => { const b = body(r); if (!b) return; r.classList.toggle('sw-on', x < 0); b.style.transition = anim ? 'transform .22s cubic-bezier(.2,.8,.2,1)' : 'none'; b.style.transform = x ? `translateX(${x}px)` : ''; };
     const close = r => { if (r) { set(r, 0, true); if (opened === r) opened = null; } };
 
     container.addEventListener('pointerdown', e => {

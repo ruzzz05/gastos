@@ -12,7 +12,7 @@
 
   const movRow = e => `<div class="sw-row" data-id="${esc(e.id)}"><button class="sw-del" type="button">Borrar</button>
     <div class="sw-body mv" data-edit="${esc(e.id)}">
-    <span class="ico" style="--k:${G.colorOf(e.category)}">${esc((e.merchant || '?')[0].toUpperCase())}</span>
+    <span class="dot" style="background:${G.colorOf(e.category)}"></span>
     <div class="tx"><b>${esc(e.merchant)}</b><small>${e.time ? esc(e.time) + ' · ' : ''}${esc(e.category)}</small></div>
     <span class="ma">${eur(e.amount)}</span></div></div>`;
 
@@ -28,14 +28,14 @@
   function categoryDetail(month, today, cat) {
     const total = P.categoryTotals(G.state.expenses, month, G.CATEGORIES).find(r => r.category === cat);
     return `<div class="cat-head"><button id="cat-back" class="ar" type="button" aria-label="Volver a las categorías">${ARROW_L}</button>
-      <span class="ico" style="--k:${G.colorOf(cat)}">${esc(cat[0])}</span><b>${esc(cat)}</b><span id="cat-total" class="ma">${eur(total ? total.spent : 0)}</span></div>
+      <span class="dot" style="background:${G.colorOf(cat)}"></span><b>${esc(cat)}</b><span id="cat-total" class="ma">${eur(total ? total.spent : 0)}</span></div>
       ${movementsView(month, today, cat)}`;
   }
 
   function categoriesView(month) {
     const rows = P.categoryTotals(G.state.expenses, month, G.CATEGORIES);
     return `<div class="lst">${rows.map(r => `<div class="catrow" data-cat="${esc(r.category)}" role="button" tabindex="0">
-      <span class="ico" style="--k:${G.colorOf(r.category)}">${esc(r.category[0])}</span>
+      <span class="dot" style="background:${G.colorOf(r.category)}"></span>
       <div class="tx"><b><span>${esc(r.category)}</span><span>${eur(r.spent)} <small>${r.pct}%</small></span></b>
       <div class="p" style="--k:${G.colorOf(r.category)}"><i style="width:${r.pct}%"></i></div></div></div>`).join('')}</div>`;
   }
@@ -119,9 +119,14 @@
         <button id="month-next" class="ar" type="button" aria-label="Mes siguiente" ${current ? 'disabled' : ''}>${ARROW_R}</button>
       </div>
       ${current ? '' : '<button id="month-today" class="hoy" type="button">Volver a hoy</button>'}
-      <div class="ringc"><div class="rw"><i class="ring ${stats.over ? 'over' : ''}" style="background:${ringGradient(month, stats)}"></i>
-        <div><b id="ring-main" data-count="${Math.abs(stats.left)}" data-group="1" data-suffix=" €">${eur0(Math.abs(stats.left))}</b><small id="ring-sub">${sub}</small></div></div></div>
-      <p class="sub-ring"><b>${eur0(stats.spent)}</b> de ${eur0(G.state.budget)}</p>
+      <div class="hero">
+        <div class="tile ringtile"><div class="rw"><i class="ring ${stats.over ? 'over' : ''}" style="background:${ringGradient(month, stats)}"></i>
+          <div><b id="ring-main" data-count="${Math.abs(stats.left)}" data-group="1" data-suffix=" €">${eur0(Math.abs(stats.left))}</b><small id="ring-sub">${sub}</small></div></div></div>
+        <div class="statcol">
+          <div class="tile dark"><small>gastado</small><b data-count="${stats.spent}" data-group="1" data-suffix=" €">${eur0(stats.spent)}</b></div>
+          <div class="tile"><small>al día</small><b data-count="${stats.perDay}" data-group="1" data-suffix=" €">${eur0(stats.perDay)}</b></div>
+        </div>
+      </div>
       ${pend ? `<button id="go-pend" class="pendchip" type="button"><i></i>${pend} por revisar</button>` : ''}
       <div class="sgm" role="tablist">${['Movimientos', 'Categorías'].map((t, i) => `<button type="button" role="tab" data-view="${i}" aria-selected="${G.view.tab === i}" class="${G.view.tab === i ? 'on' : ''}">${t}</button>`).join('')}</div>
       ${content}`;
